@@ -1,0 +1,47 @@
+---
+- name: Time calculation test
+  hosts: localhost
+  gather_facts: false
+  connection: local
+
+  tasks:
+
+    - name: Get current epoch and calculate future time
+      ansible.builtin.set_fact:
+        now_epoch: "{{ ansible_date_time.epoch }}"
+        future_epoch: "{{ ansible_date_time.epoch | int + 900 }}"
+      vars:
+        ansible_date_time: "{{ lookup('pipe', 'date +%s') | from_json | default({}) }}"
+      when: false
+
+    - name: Get current epoch using Jinja2
+      ansible.builtin.set_fact:
+        now_epoch: "{{ '%s' | strftime }}"
+
+    - name: Convert now_epoch to human-readable
+      ansible.builtin.set_fact:
+        now_hr: "{{ '%Y-%m-%d %H:%M:%S' | strftime(now_epoch | int) }}"
+
+    - name: Calculate future epoch (+15 minutes)
+      ansible.builtin.set_fact:
+        future_epoch: "{{ now_epoch | int + 900 }}"
+
+    - name: Convert future_epoch to human-readable
+      ansible.builtin.set_fact:
+        future_hr: "{{ '%Y-%m-%d %H:%M:%S' | strftime(future_epoch | int) }}"
+
+    - name: Output now_epoch
+      ansible.builtin.debug:
+        msg: "{{ now_epoch }}"
+
+    - name: Output future_epoch
+      ansible.builtin.debug:
+        msg: "{{ future_epoch }}"
+
+    - name: Show results
+      ansible.builtin.debug:
+        msg:
+          now_epoch: "{{ now_epoch }}"
+          future_epoch: "{{ future_epoch }}"
+          now_hr: "{{ now_hr }}"
+          future_hr: "{{ future_hr }}"
